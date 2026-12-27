@@ -1,6 +1,6 @@
-import test from 'node:test';
+import { test } from 'bun:test';
 import assert from 'node:assert/strict';
-import { translateNativePrefs, translateViewProps } from '../omp-di18n/omp-di18n.ts';
+import { translateNativePrefs, translateViewProps } from '../omp-di18n/localization/view.ts';
 
 test('translates only display text in native settings and preserves actions and private input', () => {
   const node = { k:'prefs', key:'settings', p: {
@@ -88,8 +88,7 @@ test('translates lowercase choice labels while keeping the values used by action
 });
 
 test('translates real 18.17 settings descriptions without changing their controls', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const dict = JSON.parse(await readFile(new URL('../omp-di18n/omp-di18n.zh-CN.json', import.meta.url), 'utf8'));
+  const dict = await Bun.file(new URL('../omp-di18n/omp-di18n.zh-CN.json', import.meta.url)).json();
   const lead = 'Thinking, sampling, the system prompt, retries and the helper models.';
   const hint = 'Keep finished thinking blocks expanded instead of collapsing them when the turn ends';
   const input = { k: 'prefs', p: { lead, sections: [{ rows: [{ id: 'thinking.expand', hint, control: { k: 'switch', on: false } }] }] } };
@@ -113,6 +112,14 @@ test('localizes slash command descriptions in both renderers without changing th
   assert.deepEqual(out.term, { label: 'settings', detail: '打开设置菜单', glyph: '⚙' });
   assert.equal(props.term.detail, 'Open settings menu');
   assert.strictEqual(translateViewProps('item', props, false, false, translate), props);
+});
+
+test('a colon in a model name is not a separator for the native command state', () => {
+  const model = 'provider：fast';
+  const props = { value: [{ t: model }], term: { detail: 'Model: ' + model } };
+  const result = translateViewProps('item', props, false, true, text => text.replace('Model:', '模型:'));
+  assert.equal(result.term.detail, '模型: ' + model);
+  assert.strictEqual(result.value, props.value);
 });
 
 test('translates picker chrome and composer hints while preserving choice IDs, model names and draft text', () => {

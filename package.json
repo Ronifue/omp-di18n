@@ -1,0 +1,21 @@
+{
+  "name": "omp-di18n",
+  "version": "1.3.0",
+  "description": "Runtime Chinese (zh-CN) localization extension for oh-my-pi",
+  "author": "Ronifue",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ronifue/omp-di18n.git"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "omp": {
+    "description": "Runtime Chinese (zh-CN) localization for oh-my-pi",
+    "extensions": [
+      "./omp-di18n/omp-di18n.ts"
+    ]
+  }
+}
