@@ -10,6 +10,7 @@
     "url": "https://github.com/Ronifue/omp-di18n.git"
   },
   "scripts": {
+    "audit": "bun scripts/audit.mjs",
     "test": "bun test"
   },
   "omp": {

@@ -44,6 +44,8 @@ Restart omp after installing. Uninstall with `omp plugin uninstall omp-di18n`, o
 - Fixed text in model selection, session resume, approvals, questions and status messages
 - Notifications and dynamic text (e.g. `45 skills` → `45 个技能`)
 
+`coverage/omp.json` records the upstream revision, UI strings and sources. `/di18n misses` provides additional runtime observations.
+
 ## In-session commands
 
 | Command | Effect |
@@ -55,13 +57,22 @@ Restart omp after installing. Uninstall with `omp plugin uninstall omp-di18n`, o
 
 ## Local maintenance
 
-Run the tests and bundle check from this repository's root with Bun:
+Run the tests (including the offline inventory check) and bundle check from this repository's root with Bun:
 
 ```sh
 bun run test
 bun build omp-di18n/omp-di18n.ts --target=bun \
   --outdir=/tmp/omp-di18n-build --external '@oh-my-pi/*'
 ```
+
+## Updating with omp
+
+1. Check out the target OMP revision, run `bun install --frozen-lockfile` in its root and make sure `pi-natives` matches the platform and version.
+2. Back here, run `bun run audit /path/to/oh-my-pi`. The inventory shows additions (`+`), removals (`-`) and source changes (`~`). If OMP moves text into a standard field, retest the affected screen and remove any obsolete special handling.
+3. Add translations to `omp-di18n/omp-di18n.zh-CN.json`. Scope templates by role, e.g. `@omp.prefs.editor Limit: ${value}`. Record exceptions in `coverage/keep.json` with a reason. For misses outside the inventory, check `/di18n misses` and add a scenario test once reproduced.
+4. Review the diff, run `bun run audit /path/to/oh-my-pi --write` to refresh the inventory, then run `bun run test`. Use `bun run audit` for the offline inventory check alone.
+
+The offline check compares the dictionary with the inventory. `restrictedTemplates` counts templates scoped only to protected or unsupported roles. With an OMP checkout, the audit also exercises settings, plugins, command completions, hotkeys, welcome tips and sign-in using upstream components.
 
 ## Compatibility
 

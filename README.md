@@ -44,6 +44,8 @@ omp plugin install github:Ronifue/omp-di18n
 - 模型选择、会话恢复、审批按钮与状态提示等界面的固定文案
 - 状态通知与动态文案（如 `45 skills` → `45 个技能`）
 
+`coverage/omp.json` 记录上游版本、文案和出处。`/di18n misses` 提供运行中遇到的额外线索。
+
 ## 会话内命令
 
 | 命令 | 作用 |
@@ -55,13 +57,22 @@ omp plugin install github:Ronifue/omp-di18n
 
 ## 本地维护
 
-在插件仓库根目录用 Bun 运行测试和打包检查：
+在插件仓库根目录用 Bun 运行测试（含离线清单检查）和打包检查：
 
 ```sh
 bun run test
 bun build omp-di18n/omp-di18n.ts --target=bun \
   --outdir=/tmp/omp-di18n-build --external '@oh-my-pi/*'
 ```
+
+## 更新适配
+
+1. 将 OMP 源码检出到目标版本，在其根目录运行 `bun install --frozen-lockfile`，确保对应平台和版本的 `pi-natives` 可用。
+2. 回到本仓库运行 `bun run audit /path/to/oh-my-pi`。清单列出新增（`+`）、删除（`-`）和来源变化（`~`）。上游把文案移入标准字段后，复测对应界面，删除不再需要的特殊处理。
+3. 在 `omp-di18n/omp-di18n.zh-CN.json` 补译，可按界面限定模板，如 `@omp.prefs.editor Limit: ${value}`。保留原文的理由写入 `coverage/keep.json`。清单外的漏译可用 `/di18n misses` 辅助定位，复现后补场景测试。
+4. 核对差异后运行 `bun run audit /path/to/oh-my-pi --write` 更新清单，再运行 `bun run test`。仅检查已有清单用 `bun run audit`。
+
+离线检查只核对词典和清单，`restrictedTemplates` 表示仅用于受保护或未接入界面的模板数。传入 OMP 源码路径后，还会用上游组件实测设置、插件页、命令补全、快捷键、欢迎提示和登录流程。
 
 ## 兼容性
 
