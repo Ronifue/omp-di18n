@@ -8,11 +8,39 @@ export function settingsEntries(load) {
   }));
 }
 
+function descriptionSamples(load, entries) {
+  const { currentTheme, setCurrentTheme } = load('packages/tui/src/theme/runtime.ts');
+  const { loadThemeSync } = load('packages/tui/src/theme/loader.ts');
+  const { SYMBOL_PRESET_NAMES } = load('packages/tui/src/theme/schema.ts');
+  const { setKeyHintPlatform } = load('packages/tui/src/theme/keys.ts');
+  const original = currentTheme();
+  const samples = new Map(entries.map(entry => [entry.path, new Map()]));
+  try {
+    for (const symbolPreset of SYMBOL_PRESET_NAMES) {
+      setCurrentTheme(loadThemeSync('dark', { symbolPreset }));
+      for (const platform of ['win32', 'darwin']) {
+        setKeyHintPlatform(platform);
+        for (const { path, ui } of entries) {
+          const text = ui.description;
+          if (!text) continue;
+          const variants = samples.get(path);
+          if (!variants.has(text)) variants.set(text, symbolPreset + '.' + platform);
+        }
+      }
+    }
+  } finally {
+    setKeyHintPlatform(undefined);
+    setCurrentTheme(original);
+  }
+  return samples;
+}
+
 export function collectSettings(load, entries, add) {
   const { SETTING_TABS, TAB_GROUPS, getAllSettingDefs } = load('packages/coding-agent/src/config/settings-defs.ts');
   const { SETTINGS_PAGES } = load('packages/coding-agent/src/ui/overlays/settings/pages.ts');
   const { composerShapeIds, composerShape } = load('packages/coding-agent/src/ui/styles/composer/shapes.ts');
   const visible = new Set(getAllSettingDefs(entries).map(def => def.path));
+  const descriptions = descriptionSamples(load, entries);
   for (const tab of SETTING_TABS) {
     const page = SETTINGS_PAGES[tab];
     add('prefs.' + tab + '.page', page.label);
@@ -22,8 +50,12 @@ export function collectSettings(load, entries, add) {
   for (const entry of entries) {
     const { ui } = entry;
     const source = [visible.has(entry.path) ? 'prefs' : 'registry', ui.tab, entry.path].join('.');
-    for (const field of ['label', 'description', 'warning']) {
-      if (ui[field]) add(source + '.' + field, Bun.stripANSI(ui[field]).replace(/\s+/g, ' ').trim());
+    const record = (field, text) => add(source + '.' + field, Bun.stripANSI(text).replace(/\s+/g, ' ').trim());
+    record('label', ui.label);
+    if (ui.warning) record('warning', ui.warning);
+    const variants = descriptions.get(entry.path);
+    for (const [text, profile] of variants) {
+      record(variants.size === 1 ? 'description' : 'description.' + profile, text);
     }
     if (ui.options === 'runtime') continue;
     const options = ui.options ?? entry.enumValues?.map(value => ({ value, label: value })) ?? [];

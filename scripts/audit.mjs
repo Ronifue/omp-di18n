@@ -56,7 +56,7 @@ export function inspect(rows, snapshot, keep) {
       }
       counts.templates++;
     } else {
-      const sample = sources.every(source => /^(commands\.[^.]+\.(live\.|description$)|welcome\.tip\.)/.test(source));
+      const sample = sources.every(source => /^(commands\.[^.]+\.(live\.|description$)|welcome\.tip\.|(?:prefs|registry)\..+\.description\.)/.test(source));
       const result = sample ? snapshot.translate(text) : snapshot.get(text);
       if (!result || result === text || !/\p{Script=Han}/u.test(result)) report('缺少译文');
       counts.fixedOrSample++;

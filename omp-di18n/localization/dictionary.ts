@@ -46,6 +46,7 @@ const STATUS_ZH: Readonly<Record<string, string>> = Object.freeze({
 });
 
 const DYN_RULES: readonly (readonly [RegExp, (match: RegExpExecArray) => string])[] = Object.freeze([
+	[/^(\d[\d,]*(?:\.\d+)?[KMB]?) of (\d[\d,]*(?:\.\d+)?[KMB]?) tokens$/, match => `${match[1]} / ${match[2]} 个词元`],
 	[/^(\d+) skills$/, match => `${match[1]} 个技能`],
 	[/^New version (\S+) is available\. Run: (.+)$/, match => `新版本 ${match[1]} 可用。运行：${match[2]}`],
 	[/^Context: (\d+%) \((.+)\)$/, match => `上下文：${match[1]}（${match[2]}）`],

@@ -26,6 +26,15 @@ test('missing or unchanged labels identify their upstream sources, even with a g
   for (const [text, source] of rows) expect(failures.some(line => line.includes(text) && line.includes(source))).toBe(true);
 });
 
+test('a token counter cannot turn English settings prose into a passing translation', async () => {
+  const { snapshot } = await readInputs();
+  const changed = 'Ask for several predictions instead of one, using a few more output tokens';
+  const source = 'prefs.interaction.composer.predictionAlternatives.description.nerd.win32';
+  const { failures } = inspect([[changed, source]], snapshot, {});
+  expect(failures.some(line => line.includes(changed) && line.includes(source))).toBe(true);
+  expect(snapshot.translate('1.5K of 128,000 tokens')).toBe('1.5K / 128,000 个词元');
+});
+
 test('broken placeholders, empty reasons and stale exemptions cannot silently pass the audit', () => {
   const rows = [['Turn ${value}', 'ui/turn:title'], ['API', 'ui/summary:unit']];
   const snapshot = new DictionarySnapshot({ 'Turn ${number}': '第 ${other} 轮' });
